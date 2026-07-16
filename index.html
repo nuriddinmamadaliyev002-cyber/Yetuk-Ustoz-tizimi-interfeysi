@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yetuk Ustoz — Platforma interfeyslari</title>
+<style>
+  :root{
+    --navy-dark:#0A2647;
+    --navy:#0F3460;
+    --navy-soft:#173A63;
+    --teal:#16A399;
+    --teal-soft:#E4F4F2;
+    --gold:#F2A541;
+    --gold-soft:#FCEDD8;
+    --white:#FFFFFF;
+    --light-bg:#F5F8FA;
+    --card-bg:#EAF3F2;
+    --gray-txt:#5B6B76;
+    --gray-mute:#8FA3B0;
+    --line:#D9E2E6;
+    --font-head:Georgia,'Cambria','Times New Roman',serif;
+    --font-body:-apple-system,'Calibri','Segoe UI',Arial,sans-serif;
+    --font-ui:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+    --wrap:1160px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:var(--font-body);color:var(--navy-dark);background:var(--white);line-height:1.5;overflow-x:hidden;}
+  img,svg{max-width:100%;display:block;}
+  section{padding:clamp(56px,9vw,104px) clamp(20px,5vw,64px);position:relative;}
+  section[id]{scroll-margin-top:76px;}
+  .wrap{max-width:var(--wrap);margin:0 auto;}
+  .kicker{font-size:clamp(15.5px,1.53vw,17.5px);font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+  .kicker.teal{color:var(--teal);}
+  .kicker.gold{color:var(--gold);}
+  h1,h2{font-family:var(--font-head);font-weight:700;line-height:1.18;}
+  .section-title{font-size:clamp(30.5px,3.07vw,45px);margin-bottom:14px;max-width:820px;}
+  .section-sub{font-size:clamp(17.5px,1.36vw,20px);color:var(--gray-txt);max-width:640px;margin-bottom:clamp(32px,5vw,52px);}
+  p{color:var(--gray-txt);}
+
+  /* ---------- TOP NAV ---------- */
+  .topnav{position:sticky;top:0;z-index:50;background:rgba(10,38,71,0.94);backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,0.08);}
+  .topnav .wrap{display:flex;align-items:center;justify-content:space-between;padding:14px clamp(20px,5vw,64px);max-width:var(--wrap);}
+  .topnav .brand{color:var(--white);font-weight:700;font-size:16.5px;letter-spacing:1px;display:flex;align-items:center;gap:8px;}
+  .topnav .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);}
+  .topnav .links{display:flex;gap:22px;flex-wrap:wrap;}
+  .topnav .links a{color:#C9D6DD;text-decoration:none;font-size:15px;font-weight:600;letter-spacing:.3px;transition:color .2s;}
+  .topnav .links a:hover{color:var(--gold);}
+  .topnav .links a.active{color:var(--gold);}
+
+  /* ---------- HERO ---------- */
+  .hero{background:var(--navy-dark);color:var(--white);padding:clamp(72px,12vw,120px) clamp(20px,5vw,64px) clamp(56px,9vw,96px);overflow:hidden;position:relative;}
+  .hero .wrap{position:relative;z-index:2;}
+  .hero .kicker{color:var(--teal);}
+  .hero h1{font-size:clamp(35.5px,4.01vw,56.5px);color:var(--white);margin:16px 0 14px;max-width:760px;}
+  .hero .desc{font-style:italic;color:#C9D6DD;font-size:clamp(17.5px,1.42vw,21px);max-width:600px;margin-bottom:30px;}
+  .hero-orbits{position:absolute;right:clamp(-160px,-8vw,-40px);top:clamp(-140px,-8vw,-40px);width:clamp(260px,38vw,460px);height:clamp(260px,38vw,460px);z-index:1;}
+  .hero-orbits div{position:absolute;border-radius:50%;}
+  .orbit-1{inset:0;background:var(--navy);}
+  .orbit-2{inset:17%;background:rgba(22,163,153,0.32);}
+  .orbit-3{inset:40%;background:rgba(242,165,65,0.5);}
+  .scope-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;}
+  .scope-chip{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#D8E3E9;font-size:15px;font-weight:600;padding:8px 14px;border-radius:100px;}
+
+  /* ---------- FRAME (browser chrome wrapper for every mockup) ---------- */
+  .frame-shell{border-radius:16px;overflow:hidden;box-shadow:0 30px 70px rgba(10,38,71,0.28), 0 4px 14px rgba(10,38,71,0.10);border:1px solid var(--line);background:var(--white);}
+  .frame-topbar{background:#EDF1F3;height:38px;display:flex;align-items:center;gap:7px;padding:0 14px;border-bottom:1px solid var(--line);}
+  .frame-dot{width:9px;height:9px;border-radius:50%;}
+  .frame-dot.r{background:#ED6A5E;} .frame-dot.y{background:#F4BF4F;} .frame-dot.g{background:#61C454;}
+  .frame-url{margin-left:14px;background:var(--white);border:1px solid var(--line);border-radius:6px;font-size:13px;color:var(--gray-txt);padding:5px 12px;font-family:var(--font-ui);flex:1;max-width:280px;}
+  .frame-body{font-family:var(--font-ui);}
+
+  /* ---------- APP SHELL (sidebar + content, used inside frames) ---------- */
+  .app-shell{display:flex;min-height:520px;background:var(--light-bg);}
+  .app-sidebar{width:210px;flex-shrink:0;background:var(--navy-dark);color:var(--white);padding:20px 14px;display:flex;flex-direction:column;gap:4px;}
+  .app-sidebar .logo{display:flex;align-items:center;gap:8px;color:var(--white);font-weight:700;font-size:15.5px;letter-spacing:.4px;margin-bottom:20px;padding:0 6px;}
+  .app-sidebar .logo .mark{width:24px;height:24px;border-radius:7px;background:var(--teal);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--navy-dark);}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:15px;font-weight:600;color:#B9C8D2;cursor:default;}
+  .nav-item .ic{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;}
+  .nav-item.active{background:rgba(22,163,153,0.18);color:var(--white);}
+  .nav-item.active .ic{background:var(--teal);color:var(--navy-dark);}
+  .app-sidebar .user{margin-top:auto;display:flex;align-items:center;gap:9px;padding:10px 6px;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--navy-dark);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .user-meta .n{font-size:13.5px;font-weight:700;color:var(--white);}
+  .user-meta .r{font-size:12px;color:var(--gray-mute);}
+  .app-main{flex:1;padding:24px 28px;min-width:0;}
+  .app-topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;flex-wrap:wrap;gap:12px;}
+  .app-topbar h4{font-family:var(--font-ui);font-size:22.5px;font-weight:700;color:var(--navy-dark);}
+  .app-topbar .muted{font-size:14px;color:var(--gray-txt);margin-top:3px;}
+  .pill-btn{background:var(--teal);color:var(--white);border:none;font-family:var(--font-ui);font-size:14px;font-weight:700;padding:9px 16px;border-radius:8px;}
+  .pill-btn.outline{background:transparent;border:1px solid var(--line);color:var(--navy-dark);}
+
+  /* generic UI atoms */
+  .stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:22px;}
+  .stat-box{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:16px;}
+  .stat-box .lbl{font-size:12.5px;font-weight:700;color:var(--gray-txt);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;}
+  .stat-box .val{font-family:var(--font-head);font-size:30.5px;font-weight:700;color:var(--navy-dark);}
+  .stat-box .val.teal{color:var(--teal);} .stat-box .val.gold{color:var(--gold);}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:18px;}
+  .card + .card{margin-top:14px;}
+  .bar-track{height:8px;border-radius:100px;background:var(--card-bg);overflow:hidden;}
+  .bar-fill{height:100%;border-radius:100px;background:var(--teal);}
+  .bar-fill.gold{background:var(--gold);}
+  .tag{display:inline-block;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:100px;background:var(--card-bg);color:var(--teal);}
+  .tag.gold{background:var(--gold-soft);color:#B5730B;}
+  .tag.mute{background:#EEF1F3;color:var(--gray-txt);}
+  .col2{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;}
+  .col2.rev{grid-template-columns:1fr 1.6fr;}
+  @media(max-width:760px){.col2,.col2.rev{grid-template-columns:1fr;}.app-sidebar{width:160px;}}
+
+  /* ---------- SCREEN SECTION LAYOUT ---------- */
+  .screen-block{margin-bottom:0;}
+  .screen-tag{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+  .screen-num{font-family:var(--font-head);font-size:15.5px;font-weight:700;color:var(--gold);letter-spacing:1px;}
+  .screen-block h3{font-family:var(--font-head);font-size:clamp(23.5px,2.36vw,30.5px);color:var(--navy-dark);margin-bottom:8px;}
+  .screen-block .screen-desc{font-size:17px;color:var(--gray-txt);max-width:560px;margin-bottom:22px;}
+  .screen-block + .screen-block{margin-top:clamp(56px,8vw,88px);}
+
+  /* ---------- LEARNING PATH mockup ---------- */
+  .path-track{display:flex;flex-direction:column;gap:0;}
+  .path-node{display:flex;gap:14px;position:relative;padding-bottom:22px;}
+  .path-node:last-child{padding-bottom:0;}
+  .path-node::before{content:'';position:absolute;left:15px;top:32px;bottom:0;width:2px;background:var(--line);}
+  .path-node:last-child::before{display:none;}
+  .path-dot{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;z-index:1;}
+  .path-dot.done{background:var(--teal);color:var(--white);}
+  .path-dot.active{background:var(--gold);color:var(--navy-dark);}
+  .path-dot.locked{background:#EEF1F3;color:var(--gray-mute);border:1.5px dashed var(--line);}
+  .path-info .t{font-size:16px;font-weight:700;color:var(--navy-dark);}
+  .path-info .d{font-size:13.5px;color:var(--gray-txt);margin-top:2px;}
+  .path-info{padding-top:4px;flex:1;}
+
+  /* ---------- AI MENTOR chat ---------- */
+  .chat-msg{display:flex;gap:10px;margin-bottom:16px;}
+  .chat-avatar{width:26px;height:26px;border-radius:7px;background:var(--teal);color:var(--white);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .chat-bubble{background:var(--card-bg);border-radius:10px;padding:12px 14px;font-size:15px;color:var(--navy-dark);line-height:1.5;max-width:420px;}
+  .skill-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .skill-row .name{font-size:13.5px;color:var(--gray-txt);width:96px;flex-shrink:0;}
+  .skill-row .bar-track{flex:1;}
+
+  /* ---------- CERT PREP tabs ---------- */
+  .tab-row{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+  .tab{font-size:13.5px;font-weight:700;padding:7px 14px;border-radius:8px;color:var(--gray-txt);background:var(--white);border:1px solid var(--line);}
+  .tab.active{background:var(--navy-dark);color:var(--white);border-color:var(--navy-dark);}
+  .cert-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;}
+  .cert-card .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .cert-card h5{font-size:15.5px;font-weight:700;color:var(--navy-dark);}
+
+  /* ---------- ATTESTATION quiz ---------- */
+  .quiz-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+  .timer{font-family:var(--font-head);font-size:21px;font-weight:700;color:var(--navy-dark);background:var(--gold-soft);padding:4px 12px;border-radius:8px;}
+  .opt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:9px;padding:11px 13px;font-size:15px;color:var(--navy-dark);margin-bottom:9px;}
+  .opt .radio{width:15px;height:15px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;}
+  .opt.sel{border-color:var(--teal);background:var(--teal-soft);}
+  .opt.sel .radio{border-color:var(--teal);background:var(--teal);}
+  .mini-bar-chart{display:flex;align-items:flex-end;gap:8px;height:110px;}
+  .mini-bar{flex:1;background:var(--card-bg);border-radius:6px 6px 0 0;position:relative;}
+  .mini-bar span{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:10.5px;font-weight:700;color:var(--navy-dark);}
+  .mini-bar-lbl{display:flex;gap:8px;margin-top:6px;}
+  .mini-bar-lbl div{flex:1;text-align:center;font-size:10.5px;color:var(--gray-txt);}
+
+  /* ---------- METHOD BANK video grid ---------- */
+  .filter-chips{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+  .chip{font-size:13px;font-weight:700;padding:6px 12px;border-radius:100px;background:var(--card-bg);color:var(--teal);}
+  .video-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;}
+  .video-thumb{aspect-ratio:16/10;background:linear-gradient(135deg,var(--navy),var(--navy-soft));border-radius:10px 10px 0 0;position:relative;display:flex;align-items:center;justify-content:center;}
+  .play-ic{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.92);display:flex;align-items:center;justify-content:center;}
+  .play-ic::after{content:'';border-left:9px solid var(--navy-dark);border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px;}
+  .video-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--white);}
+  .video-meta{padding:10px 12px;}
+  .video-meta .t{font-size:13.5px;font-weight:700;color:var(--navy-dark);margin-bottom:3px;}
+  .video-meta .m{font-size:12px;color:var(--gray-txt);}
+
+  /* ---------- RATING & CERT ---------- */
+  .lb-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);}
+  .lb-row:last-child{border-bottom:none;}
+  .lb-rank{width:22px;font-family:var(--font-head);font-weight:700;color:var(--gray-txt);font-size:15.5px;}
+  .lb-row.me{background:var(--teal-soft);border-radius:8px;padding:10px 8px;margin:2px -8px;}
+  .lb-row.me .lb-rank{color:var(--teal);}
+  .lb-name{flex:1;font-size:15px;font-weight:700;color:var(--navy-dark);}
+  .lb-region{font-size:12.5px;color:var(--gray-txt);}
+  .lb-pts{font-size:15px;font-weight:800;color:var(--navy-dark);}
+  .badge-grid{display:flex;gap:14px;flex-wrap:wrap;}
+  .badge-item{display:flex;flex-direction:column;align-items:center;gap:6px;width:76px;}
+  .badge-circ{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;}
+  .badge-circ.gold{background:var(--gold-soft);color:var(--gold);border:2px solid var(--gold);}
+  .badge-circ.teal{background:var(--teal-soft);color:var(--teal);border:2px solid var(--teal);}
+  .badge-item .l{font-size:11px;text-align:center;font-weight:700;color:var(--navy-dark);}
+  .cert-preview{border:2px solid var(--gold);border-radius:10px;padding:18px;text-align:center;background:linear-gradient(180deg,#FFFDF8,var(--gold-soft));}
+  .cert-preview .cline{width:40px;height:2px;background:var(--gold);margin:8px auto;}
+  .cert-preview .ct{font-family:var(--font-head);font-size:16.5px;font-weight:700;color:var(--navy-dark);}
+  .cert-preview .cs{font-size:12.5px;color:var(--gray-txt);margin-top:4px;}
+
+  /* ---------- responsive tweaks for app-shell on mobile ---------- */
+  @media(max-width:600px){
+    .app-shell{flex-direction:column;min-height:auto;}
+    .app-sidebar{width:100%;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px;}
+    .app-sidebar .logo{margin-bottom:0;}
+    .nav-item{display:none;}
+    .nav-item.active{display:flex;}
+    .app-sidebar .user{margin-top:0;margin-left:auto;border-top:none;padding-top:0;}
+  }
+
+  /* ---------- footnote / cta ---------- */
+  .footnote{background:var(--navy-dark);color:#C9D6DD;text-align:center;padding:clamp(48px,8vw,72px) 24px;}
+  .footnote h2{color:var(--white);font-size:clamp(26px,2.83vw,35.5px);margin-bottom:12px;}
+  .footnote p{color:#B9C8D2;max-width:560px;margin:0 auto;font-size:17px;}
+  .proto-note{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:var(--gold);font-size:13.5px;font-weight:700;padding:8px 16px;border-radius:100px;margin-top:24px;}
+</style>
+</head>
+<body>
+
+  <nav class="topnav">
+    <div class="wrap">
+      <div class="brand"><span class="dot"></span>YETUK USTOZ &nbsp;·&nbsp; INTERFEYS KONSEPSIYASI</div>
+      <div class="links">
+        <a href="#dashboard">Kabinet</a>
+        <a href="#path">O'rganish yo'li</a>
+        <a href="#mentor">AI Mentor</a>
+        <a href="#cert">Sertifikat</a>
+        <a href="#attest">Attestatsiya</a>
+        <a href="#bank">O'quv resurslari</a>
+        <a href="#rating">Reyting</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-orbits" aria-hidden="true">
+      <div class="orbit-1"></div><div class="orbit-2"></div><div class="orbit-3"></div>
+    </div>
+    <div class="wrap">
+      <div class="kicker">Interfeys taqdimoti</div>
+      <h1>Platforma amalda qanday ko'rinishda ishlaydi</h1>
+      <p class="desc">"Yetuk Ustoz" tizimining yettita asosiy ekrani — pedagogning shaxsiy kabinetidan tortib, sertifikatga tayyorgarlik va reyting sahifasigacha bo'lgan interfeys konsepsiyasi.</p>
+      <div class="scope-row">
+        <div class="scope-chip">Shaxsiy kabinet</div>
+        <div class="scope-chip">O'rganish yo'li</div>
+        <div class="scope-chip">AI mentor</div>
+        <div class="scope-chip">Sertifikatga tayyorgarlik</div>
+        <div class="scope-chip">Attestatsiya</div>
+        <div class="scope-chip">O'quv resurslari</div>
+        <div class="scope-chip">Reyting</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. DASHBOARD -->
+  <section id="dashboard">
+    <div class="wrap">
+      <div class="screen-tag"><span class="screen-num">EKRAN 01</span></div>
+      <h3>Shaxsiy kabinet — kunlik bosh sahifa</h3>
+      <p class="screen-desc">O'qituvchi tizimga kirganda ko'radigan birinchi ekran: haftalik progress, faol seriya, bugungi mikro-dars va AI tavsiyasi bir joyda.</p>
+
+      <div class="frame-shell">
+        <div class="frame-topbar">
+          <div class="frame-dot r"></div><div class="frame-dot y"></div><div class="frame-dot g"></div>
+          <div class="frame-url">yetukustoz.uz/kabinet</div>
+        </div>
+        <div class="frame-body">
+          <div class="app-shell">
+            <div class="app-sidebar">
+              <div class="logo"><div class="mark">YU</div>Yetuk Ustoz</div>
+              <div class="nav-item active"><div class="ic">D</div>Bosh sahifa</div>
+              <div class="nav-item"><div class="ic">L</div>O'rganish yo'li</div>
+              <div class="nav-item"><div class="ic">AI</div>AI mentor</div>
+              <div class="nav-item"><div class="ic">C</div>Sertifikatlar</div>
+              <div class="nav-item"><div class="ic">A</div>Attestatsiya</div>
+              <div class="nav-item"><div class="ic">M</div>O'quv resurslari</div>
+              <div class="nav-item"><div class="ic">B</div>Reyting</div>
+              <div class="user">
+                <div class="avatar">MY</div>
+                <div class="user-meta"><div class="n">Malika Yusupova</div><div class="r">Ingliz tili ustozi</div></div>
+              </div>
+            </div>
+            <div class="app-main">
+              <div class="app-topbar">
+                <div><h4>Xayrli kun, Malika! 👋</h4><div class="muted">Bugun rivojlanish yo'lingizda 3-kun ketma-ket faolsiz</div></div>
+                <button class="pill-btn">Mikro-darsni boshlash</button>
+              </div>
+              <div class="stat-row">
+                <div class="stat-box"><div class="lbl">Haftalik progress</div><div class="val teal">68%</div></div>
+                <div class="stat-box"><div class="lbl">Faol seriya</div><div class="val gold">12 kun</div></div>
+                <div class="stat-box"><div class="lbl">Sertifikat tayyorligi</div><div class="val">74%</div></div>
+                <div class="stat-box"><div class="lbl">Milliy reyting</div><div class="val">#23</div></div>
+              </div>
+              <div class="col2">
+                <div class="card">
+                  <div class="top" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                    <h5 style="font-size:16px;color:var(--navy-dark);font-weight:700;">Bugungi mikro-dars</h5>
+                    <span class="tag">15 daqiqa</span>
+                  </div>
+                  <p style="font-size:14px;margin-bottom:10px;">CEFR B2: Academic Writing — argumentativ insho tuzilishi</p>
+                  <div class="bar-track"><div class="bar-fill" style="width:40%"></div></div>
+                </div>
+                <div class="card" style="background:var(--navy-dark);border-color:var(--navy-dark);">
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                    <div class="chat-avatar">AI</div>
+                    <span style="font-size:13.5px;font-weight:700;color:var(--white);">AI tavsiyasi</span>
+                  </div>
+                  <p style="font-size:13.5px;color:#C9D6DD;">Listening bo'yicha natijangiz pasaygan — bugun 10 daqiqalik audio mashqni tavsiya qilamiz.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. LEARNING PATH -->
+  <section style="background:var(--light-bg);" id="path">
+    <div class="wrap">
+      <div class="screen-tag"><span class="screen-num">EKRAN 02</span></div>
+      <h3>O'rganish yo'li — shaxsiy rivojlanish xaritasi</h3>
+      <p class="screen-desc">Har bir fan uchun bosqichma-bosqich yo'l xaritasi: bajarilgan, joriy va hali ochilmagan modullar aniq ko'rinadi.</p>
+
+      <div class="frame-shell">
+        <div class="frame-topbar">
+          <div class="frame-dot r"></div><div class="frame-dot y"></div><div class="frame-dot g"></div>
+          <div class="frame-url">yetukustoz.uz/learning-path/ingliz-tili</div>
+        </div>
+        <div class="frame-body">
+          <div class="app-shell">
+            <div class="app-sidebar">
+              <div class="logo"><div class="mark">YU</div>Yetuk Ustoz</div>
+              <div class="nav-item"><div class="ic">D</div>Bosh sahifa</div>
+              <div class="nav-item active"><div class="ic">L</div>O'rganish yo'li</div>
+              <div class="nav-item"><div class="ic">AI</div>AI mentor</div>
+              <div class="nav-item"><div class="ic">C</div>Sertifikatlar</div>
+              <div class="nav-item"><div class="ic">A</div>Attestatsiya</div>
+              <div class="nav-item"><div class="ic">M</div>O'quv resurslari</div>
+              <div class="nav-item"><div class="ic">B</div>Reyting</div>
+              <div class="user"><div class="avatar">MY</div><div class="user-meta"><div class="n">Malika Yusupova</div><div class="r">Ingliz tili ustozi</div></div></div>
+            </div>
+            <div class="app-main">
+              <div class="app-topbar">
+                <div><h4>Ingliz tili — CEFR B2 yo'nalishi</h4><div class="muted">5 modul, 2 tasi yakunlandi</div></div>
+              </div>
+              <div class="col2">
+                <div>
+                  <div class="path-track">
+                    <div class="path-node"><div class="path-dot done">✓</div><div class="path-info"><div class="t">Boshlang'ich grammatika</div><div class="d">Yakunlandi · 100%</div></div></div>
+                    <div class="path-node"><div class="path-dot done">✓</div><div class="path-info"><div class="t">Fonetika asoslari</div><div class="d">Yakunlandi · 100%</div></div></div>
+                    <div class="path-node"><div class="path-dot active">3</div><div class="path-info"><div class="t">Academic Writing</div><div class="d">Jarayonda · 45%</div></div></div>
+                    <div class="path-node"><div class="path-dot locked">4</div><div class="path-info"><div class="t">Test strategiyalari</div><div class="d">Hali ochilmagan</div></div></div>
+                    <div class="path-node"><div class="path-dot locked">5</div><div class="path-info"><div class="t">CEFR B2 mock imtihon</div><div class="d">Hali ochilmagan</div></div></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="card">
+                    <h5 style="font-size:15px;font-weight:700;color:var(--navy-dark);margin-bottom:10px;">Faollik kalendari</h5>
+                    <div style="display:flex;gap:6px;">
+                      <div style="width:22px;height:22px;border-radius:5px;background:var(--teal);"></div>
+                      <div style="width:22px;height:22px;border-radius:5px;background:var(--teal);"></div>
+                      <div style="width:22px;height:22px;border-radius:5px;background:var(--teal);"></div>
+                      <div style="width:22px;height:22px;border-radius:5px;background:var(--card-bg);"></div>
+                      <div style="width:22px;height:22px;border-radius:5px;background:var(--teal);"></div>
+                      <div style="width:22px;height:22px;border-radius:5px;background:var(--gold);"></div>
+                      <div style="width:22px;height:22px;border-radius:5px;border:1.5px dashed var(--line);"></div>
+                    </div>
+                  </div>
+                  <div class="card">
+                    <span class="tag">Joriy modul</span>
+                    <p style="font-size:14px;margin-top:8px;">Argumentativ insho: kirish, tanа va xulosa qismlarini qanday tuzish kerak.</p>
+                    <div class="bar-track" style="margin-top:10px;"><div class="bar-fill gold" style="width:45%"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. AI MENTOR -->
+  <section id="mentor">
+    <div class="wrap">
+      <div class="screen-tag"><span class="screen-num">EKRAN 03</span></div>
+      <h3>AI mentor — tahlil va tavsiyalar</h3>
+      <p class="screen-desc">Sun'iy intellekt o'qituvchining kompetensiyalarini tahlil qilib, kuchli va zaif tomonlarini ko'rsatadi hamda keyingi qadamni taklif qiladi.</p>
+
+      <div class="frame-shell">
+        <div class="frame-topbar">
+          <div class="frame-dot r"></div><div class="frame-dot y"></div><div class="frame-dot g"></div>
+          <div class="frame-url">yetukustoz.uz/ai-mentor</div>
+        </div>
+        <div class="frame-body">
+          <div class="app-shell">
+            <div class="app-sidebar">
+              <div class="logo"><div class="mark">YU</div>Yetuk Ustoz</div>
+              <div class="nav-item"><div class="ic">D</div>Bosh sahifa</div>
+              <div class="nav-item"><div class="ic">L</div>O'rganish yo'li</div>
+              <div class="nav-item active"><div class="ic">AI</div>AI mentor</div>
+              <div class="nav-item"><div class="ic">C</div>Sertifikatlar</div>
+              <div class="nav-item"><div class="ic">A</div>Attestatsiya</div>
+              <div class="nav-item"><div class="ic">M</div>O'quv resurslari</div>
+              <div class="nav-item"><div class="ic">B</div>Reyting</div>
+              <div class="user"><div class="avatar">MY</div><div class="user-meta"><div class="n">Malika Yusupova</div><div class="r">Ingliz tili ustozi</div></div></div>
+            </div>
+            <div class="app-main">
+              <div class="app-topbar"><div><h4>AI mentor tahlili</h4><div class="muted">So'nggi 30 kunlik faoliyat asosida</div></div></div>
+              <div class="col2">
+                <div>
+                  <div class="chat-msg">
+                    <div class="chat-avatar">AI</div>
+                    <div class="chat-bubble">Sizning Writing va Grammar ko'rsatkichlaringiz yaxshi darajada. Ammo Listening bo'yicha oxirgi ikki haftada natija 12% pasaygan — buni tiklash uchun kunlik 10 daqiqalik audio mashqlarni tavsiya qilaman.</div>
+                  </div>
+                  <div class="chat-msg">
+                    <div class="chat-avatar">AI</div>
+                    <div class="chat-bubble">CEFR B2 imtihoniga 34 kun qoldi. Joriy sur'atda tayyorgarlik darajangiz imtihon kuniga 82% ga yetadi.</div>
+                  </div>
+                </div>
+                <div class="card">
+                  <h5 style="font-size:15px;font-weight:700;color:var(--navy-dark);margin-bottom:14px;">Kompetensiya darajasi</h5>
+                  <div class="skill-row"><span class="name">Grammar</span><div class="bar-track"><div class="bar-fill" style="width:82%"></div></div></div>
+                  <div class="skill-row"><span class="name">Writing</span><div class="bar-track"><div class="bar-fill" style="width:75%"></div></div></div>
+                  <div class="skill-row"><span class="name">Listening</span><div class="bar-track"><div class="bar-fill gold" style="width:48%"></div></div></div>
+                  <div class="skill-row"><span class="name">Speaking</span><div class="bar-track"><div class="bar-fill" style="width:66%"></div></div></div>
+                  <div class="skill-row"><span class="name">Vocabulary</span><div class="bar-track"><div class="bar-fill" style="width:88%"></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. CERTIFICATION -->
+  <section style="background:var(--light-bg);" id="cert">
+    <div class="wrap">
+      <div class="screen-tag"><span class="screen-num">EKRAN 04</span></div>
+      <h3>Sertifikatlarga tayyorgarlik</h3>
+      <p class="screen-desc">IELTS, CEFR, Cambridge, SAT va boshqa xalqaro standartlarga moslashtirilgan kurslar bitta joyda — sinov testlari natijalari bilan.</p>
+
+      <div class="frame-shell">
+        <div class="frame-topbar">
+          <div class="frame-dot r"></div><div class="frame-dot y"></div><div class="frame-dot g"></div>
+          <div class="frame-url">yetukustoz.uz/sertifikatlar</div>
+        </div>
+        <div class="frame-body">
+          <div class="app-shell">
+            <div class="app-sidebar">
+              <div class="logo"><div class="mark">YU</div>Yetuk Ustoz</div>
+              <div class="nav-item"><div class="ic">D</div>Bosh sahifa</div>
+              <div class="nav-item"><div class="ic">L</div>O'rganish yo'li</div>
+              <div class="nav-item"><div class="ic">AI</div>AI mentor</div>
+              <div class="nav-item active"><div class="ic">C</div>Sertifikatlar</div>
+              <div class="nav-item"><div class="ic">A</div>Attestatsiya</div>
+              <div class="nav-item"><div class="ic">M</div>O'quv resurslari</div>
+              <div class="nav-item"><div class="ic">B</div>Reyting</div>
+              <div class="user"><div class="avatar">MY</div><div class="user-meta"><div class="n">Malika Yusupova</div><div class="r">Ingliz tili ustozi</div></div></div>
+            </div>
+            <div class="app-main">
+              <div class="app-topbar">
+                <div><h4>Xalqaro sertifikatlar</h4><div class="muted">Imtihongacha: 34 kun</div></div>
+              </div>
+              <div class="tab-row">
+                <div class="tab active">IELTS</div>
+                <div class="tab">CEFR</div>
+                <div class="tab">Cambridge</div>
+                <div class="tab">SAT</div>
+                <div class="tab">PISA / TIMSS</div>
+              </div>
+              <div class="cert-grid">
+                <div class="card cert-card">
+                  <div class="top"><h5>Listening</h5><span class="tag">Band 6.5</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:65%"></div></div>
+                </div>
+                <div class="card cert-card">
+                  <div class="top"><h5>Reading</h5><span class="tag">Band 7.0</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:78%"></div></div>
+                </div>
+                <div class="card cert-card">
+                  <div class="top"><h5>Writing</h5><span class="tag gold">Band 6.0</span></div>
+                  <div class="bar-track"><div class="bar-fill gold" style="width:58%"></div></div>
+                </div>
+                <div class="card cert-card">
+                  <div class="top"><h5>Speaking</h5><span class="tag">Band 6.5</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:68%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. ATTESTATION -->
+  <section id="attest">
+    <div class="wrap">
+      <div class="screen-tag"><span class="screen-num">EKRAN 05</span></div>
+      <h3>Attestatsiya moduli — sinov testi</h3>
+      <p class="screen-desc">Pedagog attestatsiyasi talablariga mos test interfeysi: vaqt hisoblagich, savol progressi va mavzular kesimidagi natija.</p>
+
+      <div class="frame-shell">
+        <div class="frame-topbar">
+          <div class="frame-dot r"></div><div class="frame-dot y"></div><div class="frame-dot g"></div>
+          <div class="frame-url">yetukustoz.uz/attestatsiya/test</div>
+        </div>
+        <div class="frame-body">
+          <div class="app-shell">
+            <div class="app-sidebar">
+              <div class="logo"><div class="mark">YU</div>Yetuk Ustoz</div>
+              <div class="nav-item"><div class="ic">D</div>Bosh sahifa</div>
+              <div class="nav-item"><div class="ic">L</div>O'rganish yo'li</div>
+              <div class="nav-item"><div class="ic">AI</div>AI mentor</div>
+              <div class="nav-item"><div class="ic">C</div>Sertifikatlar</div>
+              <div class="nav-item active"><div class="ic">A</div>Attestatsiya</div>
+              <div class="nav-item"><div class="ic">M</div>O'quv resurslari</div>
+              <div class="nav-item"><div class="ic">B</div>Reyting</div>
+              <div class="user"><div class="avatar">MY</div><div class="user-meta"><div class="n">Malika Yusupova</div><div class="r">Ingliz tili ustozi</div></div></div>
+            </div>
+            <div class="app-main">
+              <div class="quiz-head">
+                <div><h4 style="margin-bottom:4px;">Savol 12 / 40</h4><div class="bar-track" style="width:180px;"><div class="bar-fill" style="width:30%"></div></div></div>
+                <div class="timer">18:42</div>
+              </div>
+              <div class="col2">
+                <div class="card">
+                  <p style="font-size:15.5px;color:var(--navy-dark);font-weight:600;margin-bottom:14px;">"Formativ baholash" tushunchasiga eng to'g'ri ta'rifni tanlang:</p>
+                  <div class="opt sel"><div class="radio"></div>O'quv jarayoni davomida amalga oshiriladigan, natijani yaxshilashga yo'naltirilgan baholash</div>
+                  <div class="opt"><div class="radio"></div>Faqat chorak yakunida qo'yiladigan yakuniy baho</div>
+                  <div class="opt"><div class="radio"></div>Faqat davlat attestatsiyasida qo'llaniladigan usul</div>
+                  <div class="opt"><div class="radio"></div>O'quvchilarni tasniflash uchun mo'ljallangan reyting tizimi</div>
+                </div>
+                <div class="card">
+                  <h5 style="font-size:14px;font-weight:700;margin-bottom:12px;">Mavzular bo'yicha natija</h5>
+                  <div class="mini-bar-chart">
+                    <div class="mini-bar" style="height:70%;background:var(--teal);"><span style="color:#fff;">82%</span></div>
+                    <div class="mini-bar" style="height:55%;background:var(--gold);"><span>64%</span></div>
+                    <div class="mini-bar" style="height:88%;background:var(--teal);"><span style="color:#fff;">91%</span></div>
+                    <div class="mini-bar" style="height:40%;"><span>48%</span></div>
+                  </div>
+                  <div class="mini-bar-lbl"><div>Metodika</div><div>Baholash</div><div>Fan bilimi</div><div>Raqamli</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. METHOD BANK -->
+  <section style="background:var(--light-bg);" id="bank">
+    <div class="wrap">
+      <div class="screen-tag"><span class="screen-num">EKRAN 06</span></div>
+      <h3>O'quv resurslari va ustozlar hamjamiyati</h3>
+      <p class="screen-desc">Ochiq darslar videoteka ko'rinishida, fan va sinf bo'yicha filtrlanadi; har bir video ostida hamjamiyat muhokamasi bo'ladi.</p>
+
+      <div class="frame-shell">
+        <div class="frame-topbar">
+          <div class="frame-dot r"></div><div class="frame-dot y"></div><div class="frame-dot g"></div>
+          <div class="frame-url">yetukustoz.uz/metodik-bank</div>
+        </div>
+        <div class="frame-body">
+          <div class="app-shell">
+            <div class="app-sidebar">
+              <div class="logo"><div class="mark">YU</div>Yetuk Ustoz</div>
+              <div class="nav-item"><div class="ic">D</div>Bosh sahifa</div>
+              <div class="nav-item"><div class="ic">L</div>O'rganish yo'li</div>
+              <div class="nav-item"><div class="ic">AI</div>AI mentor</div>
+              <div class="nav-item"><div class="ic">C</div>Sertifikatlar</div>
+              <div class="nav-item"><div class="ic">A</div>Attestatsiya</div>
+              <div class="nav-item active"><div class="ic">M</div>O'quv resurslari</div>
+              <div class="nav-item"><div class="ic">B</div>Reyting</div>
+              <div class="user"><div class="avatar">MY</div><div class="user-meta"><div class="n">Malika Yusupova</div><div class="r">Ingliz tili ustozi</div></div></div>
+            </div>
+            <div class="app-main">
+              <div class="app-topbar"><div><h4>Ochiq darslar</h4><div class="muted">248 ta video · 12 ta viloyat</div></div></div>
+              <div class="filter-chips">
+                <div class="chip">Ingliz tili</div>
+                <div class="chip">5–9-sinf</div>
+                <div class="chip">Eng yangi</div>
+              </div>
+              <div class="video-grid">
+                <div class="video-card">
+                  <div class="video-thumb"><div class="play-ic"></div></div>
+                  <div class="video-meta"><div class="t">Present Perfect: amaliy mashqlar</div><div class="m">D. Karimova · 1.2k ko'rildi</div></div>
+                </div>
+                <div class="video-card">
+                  <div class="video-thumb"><div class="play-ic"></div></div>
+                  <div class="video-meta"><div class="t">Guruh ishlarini tashkil qilish</div><div class="m">B. Nazarov · 860 ko'rildi</div></div>
+                </div>
+                <div class="video-card">
+                  <div class="video-thumb"><div class="play-ic"></div></div>
+                  <div class="video-meta"><div class="t">Raqamli vositalar bilan dars</div><div class="m">S. Alieva · 2.4k ko'rildi</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. RATING -->
+  <section id="rating">
+    <div class="wrap">
+      <div class="screen-tag"><span class="screen-num">EKRAN 07</span></div>
+      <h3>Reyting, nishonlar va sertifikat</h3>
+      <p class="screen-desc">Vazirlik tan oladigan malaka kreditlari, milliy reyting jadvali va yig'ilgan nishonlar bitta ekranda.</p>
+
+      <div class="frame-shell">
+        <div class="frame-topbar">
+          <div class="frame-dot r"></div><div class="frame-dot y"></div><div class="frame-dot g"></div>
+          <div class="frame-url">yetukustoz.uz/reyting</div>
+        </div>
+        <div class="frame-body">
+          <div class="app-shell">
+            <div class="app-sidebar">
+              <div class="logo"><div class="mark">YU</div>Yetuk Ustoz</div>
+              <div class="nav-item"><div class="ic">D</div>Bosh sahifa</div>
+              <div class="nav-item"><div class="ic">L</div>O'rganish yo'li</div>
+              <div class="nav-item"><div class="ic">AI</div>AI mentor</div>
+              <div class="nav-item"><div class="ic">C</div>Sertifikatlar</div>
+              <div class="nav-item"><div class="ic">A</div>Attestatsiya</div>
+              <div class="nav-item"><div class="ic">M</div>O'quv resurslari</div>
+              <div class="nav-item active"><div class="ic">B</div>Reyting</div>
+              <div class="user"><div class="avatar">MY</div><div class="user-meta"><div class="n">Malika Yusupova</div><div class="r">Ingliz tili ustozi</div></div></div>
+            </div>
+            <div class="app-main">
+              <div class="app-topbar"><div><h4>Milliy reyting</h4><div class="muted">Ingliz tili yo'nalishi bo'yicha</div></div></div>
+              <div class="col2">
+                <div class="card">
+                  <div class="lb-row"><span class="lb-rank">1</span><span class="lb-name">D. Rashidova <span class="lb-region">— Toshkent</span></span><span class="lb-pts">2 940</span></div>
+                  <div class="lb-row"><span class="lb-rank">2</span><span class="lb-name">O. Tursunov <span class="lb-region">— Samarqand</span></span><span class="lb-pts">2 810</span></div>
+                  <div class="lb-row"><span class="lb-rank">3</span><span class="lb-name">N. Ergasheva <span class="lb-region">— Farg'ona</span></span><span class="lb-pts">2 705</span></div>
+                  <div class="lb-row me"><span class="lb-rank">23</span><span class="lb-name">Siz — Malika Yusupova <span class="lb-region">— Buxoro</span></span><span class="lb-pts">1 940</span></div>
+                </div>
+                <div>
+                  <div class="card">
+                    <h5 style="font-size:14px;font-weight:700;margin-bottom:12px;">Nishonlaringiz</h5>
+                    <div class="badge-grid">
+                      <div class="badge-item"><div class="badge-circ gold">🏅</div><div class="l">CEFR B2</div></div>
+                      <div class="badge-item"><div class="badge-circ teal">🔥</div><div class="l">100 kun seriya</div></div>
+                      <div class="badge-item"><div class="badge-circ gold">🎓</div><div class="l">Ustoz mentor</div></div>
+                    </div>
+                  </div>
+                  <div class="cert-preview">
+                    <div class="ct">MALAKA SERTIFIKATI</div>
+                    <div class="cline"></div>
+                    <div class="cs">Malika Yusupova · Ingliz tili · CEFR B2</div>
+                    <button class="pill-btn outline" style="margin-top:12px;font-size:13px;">PDF yuklab olish</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <script>
+    const navLinks = document.querySelectorAll('.topnav .links a');
+    const linkMap = {};
+    navLinks.forEach(a => { linkMap[a.getAttribute('href').slice(1)] = a; });
+    const trackedSections = document.querySelectorAll('section[id]');
+    const navObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          if (linkMap[id]) {
+            navLinks.forEach(a => a.classList.remove('active'));
+            linkMap[id].classList.add('active');
+          }
+        }
+      });
+    }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+    trackedSections.forEach(s => navObserver.observe(s));
+  </script>
+
+</body>
+</html>
